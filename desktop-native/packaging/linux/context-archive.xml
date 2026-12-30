@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-context-archive">
+    <comment>Context Archive archive</comment>
+    <comment xml:lang="zh_CN">Context Archive 归档</comment>
+    <alias type="application/x-arcgraph"/>
+    <alias type="application/x-adaptivecompress"/>
+    <glob pattern="*.acp"/>
+  </mime-type>
+</mime-info>

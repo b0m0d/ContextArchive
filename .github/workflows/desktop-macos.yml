@@ -1,0 +1,47 @@
+name: Desktop macOS native candidates (manual)
+
+# Manual-only: the owner decides whether to use GitHub runners. No automatic
+# pushes, release publication, secrets, notarization or Developer ID signing.
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check native host and install build SDKs
+        shell: bash
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          brew install cmake ninja zstd xz python@3.13
+          rustup update stable
+          rustup default stable
+      - name: Verify frozen engine source and build candidate
+        shell: bash
+        run: |
+          PY="$(brew --prefix python@3.13)/bin/python3.13"
+          "$PY" -B desktop-native/tools/verify_engine_sources.py
+          "$PY" -B desktop-native/tools/package_macos.py --arch "${{ matrix.arch }}" --jobs 1
+      - name: Archive validated local-candidate packages (not a public release)
+        uses: actions/upload-artifact@v6
+        with:
+          name: ContextArchive-macOS-${{ matrix.arch }}-candidate
+          path: release/ContextArchive-*-macOS-${{ matrix.arch }}-V9-RC1-*/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

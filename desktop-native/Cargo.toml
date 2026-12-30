@@ -1,0 +1,38 @@
+[package]
+name = "ac-desktop-native"
+version = "0.6.0"
+edition = "2021"
+description = "Context Archive - native Slint lossless archive desktop"
+
+[dependencies]
+base64 = "0.23.1"
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "accessibility", "unstable-winit-030"] }
+arboard = "3.7"
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_SystemInformation", "Win32_UI_Shell"] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 16
+strip = true
+panic = "abort"
+
+# The generated Slint UI is large; skipping debuginfo for the app crate keeps
+# native rebuilds fast without rebuilding the dependency graph.
+[profile.dev.package.ac-desktop-native]
+debug = 0
+
+# rustc 1.100.1 on the Windows GNU target reproducibly crashes while optimizing
+# read-fonts at opt-level "z"; build this font-parsing dependency unoptimized.
+[profile.release.package.read-fonts]
+opt-level = 0
+
+[profile.release.package.resvg]
+opt-level = 0

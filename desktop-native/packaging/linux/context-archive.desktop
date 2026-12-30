@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Context Archive
+Name[zh_CN]=Context Archive 自适应压缩
+Comment=Compress, inspect, verify and extract V9 archives
+Comment[zh_CN]=压缩、浏览、校验和解压 V9 归档
+Exec=/usr/lib/context-archive/ContextArchive %f
+Icon=context-archive
+Terminal=false
+Categories=Utility;Archiving;
+MimeType=application/x-context-archive;
+StartupNotify=true
